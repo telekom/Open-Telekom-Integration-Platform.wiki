@@ -45,11 +45,27 @@ The following minikube addons are required for the Open Telekom Integration Plat
   minikube addons enable ingress
   minikube addons enable ingress-dns
   ```
-  Please also follow the instructions in
+
+- Please also follow the instructions in
   the [minikube documentation](https://minikube.sigs.k8s.io/docs/handbook/addons/ingress-dns/)
   to configure your local DNS resolver to use the minikube cluster DNS. This is required to access the deployed
-  components.
-  Alternatively, you may add the following entries to your `/etc/hosts` file:
+  components.  
+  Add a block for your local domain (replace the placeholder with the result of `minikube ip`):
+    ```shell
+  minikube ip
+  ```
+  ```shell
+  kubectl edit configmap coredns -n kube-system
+  ```
+  ```text
+  test:53 {
+            errors
+            cache 30
+            forward . <minikube ip>
+    }
+  ```
+
+- Also, you may add the following entries to your `/etc/hosts` file:
   ```shell
   127.0.0.1 iris.test
   127.0.0.1 gateway.test
@@ -172,6 +188,13 @@ names, database connections and the images.
 
 ```shell
 cd gateway-kong-charts
+```
+
+**Attention**: The gateway chart requires a .htpasswd file for an initial basic authentication. You may use the following command to
+create the content of file which later will be stored in a Kubernetes secret:
+
+```shell
+htpasswd -b -n admin adminApiKey
 ```
 
 For this guide, a new file `values.local.yaml` is created with the following content:
