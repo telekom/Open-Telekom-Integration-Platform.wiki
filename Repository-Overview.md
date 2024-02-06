@@ -17,6 +17,8 @@ The list below provides an overview of the available repositories of the Open Te
 - [x] Identity Provider
     - [x] [Identity-Iris-Keycloak-Charts](https://github.com/telekom/identity-iris-keycloak-charts)
     - [x] [Identity-Iris-Keycloak-Image](https://github.com/telekom/identity-iris-keycloak-image)
+- [x] Event-Driven Integration / Pubsub
+  - [x] [Pubsub-Horizon-Vortex](https://github.com/telekom/pubsub-horizon-vortex)
 
 # Roadmap
 
@@ -33,7 +35,6 @@ The order of the items is not necessarily the order in which they will be open-s
   - [ ] Pubsub-Horizon-Comet
   - [ ] Pubsub-Horizon-Pulsar
   - [ ] Pubsub-Horizon-Polaris
-  - [ ] Pubsub-Horizon-Vortex
 - [ ] File Transfer
 - [ ] Configuration Management
     - [ ] Rover
