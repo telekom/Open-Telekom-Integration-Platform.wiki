@@ -135,10 +135,14 @@ output of the `generateKeys.sh` script will be used in the `values.local.yaml` f
 
 #### Gateway-Kong
 
-In order to work properly, the gateway chart requires a custom Kong image. More concrete, Kong needs the `jwt-keycloak` plugin. The plugin is not part of the official Kong distribution and must be added to the Kong image. The plugin is available in the
+In order to work properly, the gateway chart requires a custom Kong image. More concrete, Kong needs the `jwt-keycloak`
+plugin. The plugin is not part of the official Kong distribution and must be added to the Kong image. The plugin is
+available in the
 [`telekom-digioss/kong-plugin-jwt-keycloak`](https://github.com/telekom-digioss/kong-plugin-jwt-keycloak) repository.
 
-First, clone the [`telekom-digioss/kong-plugin-jwt-keycloak`](https://github.com/telekom-digioss/kong-plugin-jwt-keycloak) repository:
+First, clone
+the [`telekom-digioss/kong-plugin-jwt-keycloak`](https://github.com/telekom-digioss/kong-plugin-jwt-keycloak)
+repository:
 
 ```shell
 git clone https://github.com/telekom-digioss/kong-plugin-jwt-keycloak.git
@@ -156,7 +160,8 @@ docker build \
 
 #### Bash-Curl
 
-The gateway chart requires a job image with bash and curl installed. Feel free to use any image that fulfills these requirements. For this guide, a simple image is created:
+The gateway chart requires a job image with bash and curl installed. Feel free to use any image that fulfills these
+requirements. For this guide, a simple image is created:
 
 ```Dockerfile
 # Dockerfile.bash-curl
@@ -511,7 +516,8 @@ minikube tunnel
 
 ## Try it out
 
-You may now try out the deployed components. The following steps will show you how to access the Kong admin API using the previously configured `rover` client.
+You may now try out the deployed components. The following steps will show you how to access the Kong admin API using
+the previously configured `rover` client.
 
 1. Retrieve the `rover` client secret from the `rover` client configuration in the Keycloak admin console.
 2. Call the Iris token endpoint to retrieve an access token:
@@ -522,9 +528,10 @@ You may now try out the deployed components. The following steps will show you h
       -d "client_secret=<rover-client-secret>" \
       -d "grant_type=client_credentials"
     ```
-3. Use the access token to call the Kong admin API. Replace `<access token>` with the access token retrieved in the previous step:
+3. Use the access token to call the Kong admin API. Replace `<access token>` with the access token retrieved in the
+   previous step:
     ```shell
     curl -k -X GET -H "Authorization: Bearer <access token>" \
       https://gateway-admin.test/admin/api/consumers
     ```
-    This should return a list of consumers with one entry for the `rover` client.
+   This should return a list of consumers with one entry for the `rover` client.
