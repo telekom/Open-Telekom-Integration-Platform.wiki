@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2023 Deutsche Telekom AG
 SPDX-License-Identifier: CC0-1.0    
 -->
 
-# Draft: Open Telekom Integration Platform on minikube
+# Open Telekom Integration Platform on minikube
 
 [![GitHub Release](https://img.shields.io/github/v/release/kubernetes/minikube?filter=v1.32.0&display_name=release&label=Minikube)](https://github.com/kubernetes/minikube/releases/tag/v1.32.0)
 [![GitHub Release](https://img.shields.io/github/v/release/helm/helm?filter=Helm%20v3.14.0&display_name=release&label=Helm)](https://github.com/helm/helm/releases/tag/v3.14.0)
