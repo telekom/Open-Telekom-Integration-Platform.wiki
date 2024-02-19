@@ -508,3 +508,23 @@ minikube tunnel
     }
     ```
    </details>
+
+## Try it out
+
+You may now try out the deployed components. The following steps will show you how to access the Kong admin API using the previously configured `rover` client.
+
+1. Retrieve the `rover` client secret from the `rover` client configuration in the Keycloak admin console.
+2. Call the Iris token endpoint to retrieve an access token:
+    ```shell
+    curl -k -X POST "https://iris.test/auth/realms/default/protocol/openid-connect/token" \
+      -H "Content-Type: application/x-www-form-urlencoded" \
+      -d "client_id=rover" \
+      -d "client_secret=<rover-client-secret>" \
+      -d "grant_type=client_credentials"
+    ```
+3. Use the access token to call the Kong admin API. Replace `<access token>` with the access token retrieved in the previous step:
+    ```shell
+    curl -k -X GET -H "Authorization: Bearer <access token>" \
+      https://gateway-admin.test/admin/api/consumers
+    ```
+    This should return a list of consumers with one entry for the `rover` client.
