@@ -174,8 +174,6 @@ RUN apk add --no-cache bash
 docker build --platform linux/amd64 -t bash-curl -f Dockerfile.bash-curl .
 ```
 
-```shell
-
 ## Load the images into minikube
 
 Load the images into minikube using the following commands:
