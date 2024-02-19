@@ -97,7 +97,9 @@ docker build --platform linux/amd64 -t iris -f Dockerfile.multi-stage .
 
 ### Gateway
 
-First, clone the [`telekom/gateway-jumper`](https://github.com/telekom/gateway-jumper) repository:
+#### Gateway-Jumper
+
+Clone the [`telekom/gateway-jumper`](https://github.com/telekom/gateway-jumper) repository:
 
 ```shell
 git clone https://github.com/telekom/gateway-jumper.git
@@ -110,7 +112,9 @@ cd gateway-jumper
 docker build --platform linux/amd64 -t gateway-jumper -f Dockerfile.multi-stage .
 ```
 
-Second, clone the [`telekom/gateway-issuer-service`](https://github.com/telekom/gateway-issuer-service) repository:
+#### Gateway-Issuer-Service
+
+Clone the [`telekom/gateway-issuer-service`](https://github.com/telekom/gateway-issuer-service) repository:
 
 ```shell
 git clone https://github.com/telekom/gateway-issuer-service.git
@@ -123,6 +127,50 @@ cd gateway-issuer-service
 docker build --platform linux/amd64 -t gateway-issuer-service -f Dockerfile.multi-stage .
 ```
 
+**Attention**: The gateway chart will later require a private and public key as well as a certificate for its issuer
+service. Please refer to
+the [gateway-issuer-service](https://github.com/telekom/gateway-issuer-service?tab=readme-ov-file#docker-based)
+repository for instructions on how to generate the keys. You will need the `keys` directory with the generated keys. The
+output of the `generateKeys.sh` script will be used in the `values.local.yaml` file.
+
+#### Gateway-Kong
+
+In order to work properly, the gateway chart requires a custom Kong image. More concrete, Kong needs the `jwt-keycloak` plugin. The plugin is not part of the official Kong distribution and must be added to the Kong image. The plugin is available in the
+[`telekom-digioss/kong-plugin-jwt-keycloak`](https://github.com/telekom-digioss/kong-plugin-jwt-keycloak) repository.
+
+First, clone the [`telekom-digioss/kong-plugin-jwt-keycloak`](https://github.com/telekom-digioss/kong-plugin-jwt-keycloak) repository:
+
+```shell
+git clone https://github.com/telekom-digioss/kong-plugin-jwt-keycloak.git
+```
+
+Then, build the image. Pay attention to the `KONG_VERSION` and `PLUGIN_VERSION` build arguments:
+
+```shell
+docker build \
+  --platform linux/amd64 \
+  -t gateway-kong \
+  --build-arg="KONG_VERSION=2.8.3" \
+  --build-arg="PLUGIN_VERSION=1.3.0-1" .
+```
+
+#### Bash-Curl
+
+The gateway chart requires a job image with bash and curl installed. Feel free to use any image that fulfills these requirements. For this guide, a simple image is created:
+
+```Dockerfile
+# Dockerfile.bash-curl
+FROM quay.io/curl/curl-base:latest
+
+RUN apk add --no-cache bash
+```
+
+```shell
+docker build --platform linux/amd64 -t bash-curl -f Dockerfile.bash-curl .
+```
+
+```shell
+
 ## Load the images into minikube
 
 Load the images into minikube using the following commands:
@@ -131,6 +179,8 @@ Load the images into minikube using the following commands:
 minikube image load iris:latest
 minikube image load gateway-jumper:latest
 minikube image load gateway-issuer-service:latest
+minikube image load gateway-kong:latest
+minikube image load bash-curl:latest
 ```
 
 ## Prepare the Helm charts
@@ -166,13 +216,13 @@ For this guide, a new file `values.local.yaml` is created with the following con
 
 ```yaml
 # values.local.yaml
-imagePullPolicy: Never # required for minikube to use the local images
+imagePullPolicy: Never # Required for minikube to use the local images.
 
 keycloak:
-  image: iris:latest # use the previously built image
+  image: iris:latest # Use the previously built image.
 
 ingress:
-  hostname: iris.test # use the hostname specified during ingress-dns setup
+  hostname: iris.test # Use the hostname specified during ingress-dns setup.
 ```
 
 ### Gateway
@@ -190,8 +240,9 @@ names, database connections and the images.
 cd gateway-kong-charts
 ```
 
-**Attention**: The gateway chart requires a .htpasswd file for an initial basic authentication. You may use the following command to
-create the content of file which later will be stored in a Kubernetes secret:
+**Attention**: The gateway chart requires a .htpasswd file for an initial basic authentication. You may use the
+following command to create the content of file which later will be stored in a Kubernetes secret. Replace `adminApiKey`
+with your desired password. The output of the command will be used in the `values.local.yaml` file.
 
 ```shell
 htpasswd -b -n admin adminApiKey
@@ -201,7 +252,90 @@ For this guide, a new file `values.local.yaml` is created with the following con
 
 ```yaml
 # values.local.yaml
-# <tbd>
+
+global:
+  storageClassName: standard # Use the storage class of your minikube setup.
+  imagePullPolicy: Never # Required for minikube to use the local images.
+  database:
+    password: postgres
+
+postgresql:
+  image: bitnami/postgresql:13 # Or any other PostgreSQL image.
+  adminPassword: admin
+
+migrations: bootstrap # Initial setup of the database and Kong. Change to "upgrade" ONLY for version upgrades.
+
+jumper:
+  image: gateway-jumper:latest # Use the previously built image.
+  imagePullPolicy: Never # Required for minikube to use the local images.
+
+image: gateway-kong:latest # Use the previously built image.
+imagePullPolicy: Never # Required for minikube to use the local images.
+
+proxy:
+  ingress:
+    hostname: gateway.test # Use the hostname specified during ingress-dns setup.
+
+job:
+  image: bash-curl:latest # Use the previously built image or any image with bash and curl installed.
+
+adminApi:
+  htpasswd: "admin:$apr1$iQDtnHAi$iLe6Rgymvoz5avgyij7NC1" # Use the output of the htpasswd command above.
+  gatewayAdminApiKey: adminApiKey # Use the password specified during the htpasswd command above.
+  ingress:
+    hostname: gateway-admin.test # Use the hostname specified during ingress-dns setup.
+
+issuerService:
+  image: gateway-issuer-service:latest # Use the previously built image.
+  imagePullPolicy: Never # Required for minikube to use the local images.
+  # Use the output of the generateKeys.sh script run above. Every time the keys are regenerated, the secret must be updated.
+  # Each property (certsJson, publicJson, privateJson) represents the content of the respective file in the generated keys directory.
+  certsJson: |
+    {
+      "default": {
+        "keys": [
+          {
+            "kid": "<kid>",
+            "kty": "RSA",
+            "alg": "RS256",
+            "use": "sig",
+            "n": "<n>",
+            "e": "AQAB",
+            "x5c": [
+              "<x5c>"
+            ],
+            "x5t": "<x5t>",
+            "x5t#S256": "<x5t#S256>"
+          }
+        ]
+      }
+    }
+  publicJson: |
+    {
+      "default": {
+        "realm": "default",
+        "public_key": "<pubkey>"
+      }
+    }
+  privateJson: |
+    {
+      "default": {
+        "kid": "<kid>",
+        "pk": "<pk>"
+      }
+    }
+
+plugins: # Enable only the minimal required plugins for testing purposes.
+  prometheus:
+    enabled: false # No Prometheus setup for minikube.
+  zipkin:
+    enabled: false # No Zipkin setup for minikube.
+  requestSizeLimiting:
+    enabled: true # Enable request size limiting. This limits the request size to 4MB by default.
+  jwtKeycloak:
+    enabled: true # Enable the JWT Keycloak plugin.
+    allowedIss:
+      - "https://iris.test/auth/realms/default" # The previously configured issuer URL of the identity provider.
 ```
 
 ## Install the Helm charts
@@ -279,20 +413,21 @@ minikube tunnel
     - Add to userinfo: `On`
     - Add to access token response: `Off`
 
-9. Create a client named `demo-user`. You may use the import client feature to import the client configuration below:
+9. Create two clients named `rover` and `demo-user`. You may use the import client feature to import the client
+   configuration below:
     <details>
 
    <summary>Client Configuration</summary>
 
     ```json
     {
-      "clientId": "demo-user",
-      "name": "demo-user",
+      "clientId": "<rover/demo-user>",
+      "name": "<rover/demo-user>",
       "surrogateAuthRequired": false,
       "enabled": true,
       "alwaysDisplayInConsole": false,
       "clientAuthenticatorType": "client-secret",
-      "secret": "changeme",
+      "secret": "<changeme>",
       "redirectUris": [],
       "webOrigins": [],
       "notBefore": 0,
@@ -373,4 +508,3 @@ minikube tunnel
     }
     ```
    </details>
-
