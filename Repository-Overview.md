@@ -8,6 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 
 The list below provides an overview of the available repositories of the Open Telekom Integration Platform and its components.
 
+## Core components
 - [x] [Overarching documentation](README.md)
 - [x] Gateway
     - [x] [Gateway-Kong-Charts](https://github.com/telekom/gateway-kong-charts)
@@ -19,6 +20,9 @@ The list below provides an overview of the available repositories of the Open Te
     - [x] [Identity-Iris-Keycloak-Image](https://github.com/telekom/identity-iris-keycloak-image)
 - [x] Event-Driven Integration / Pubsub
   - [x] [Pubsub-Horizon-Vortex](https://github.com/telekom/pubsub-horizon-vortex)
+
+## Additional components
+- [x] [Pubsub-Horizon-Probe](https://github.com/telekom/pubsub-horizon-probe)
 
 # Roadmap
 
