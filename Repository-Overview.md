@@ -36,6 +36,7 @@ The order of the items is not necessarily the order in which they will be open-s
     - [ ] Identity-Sirius-Image
 - [ ] Event-Driven Integration / Pubsub
   - [ ] Pubsub-Charts
+  - [ ] Pubsub-Horizon
   - [ ] Pubsub-Horizon-Starlight
   - [ ] Pubsub-Horizon-Galaxy
   - [ ] Pubsub-Horizon-Comet
