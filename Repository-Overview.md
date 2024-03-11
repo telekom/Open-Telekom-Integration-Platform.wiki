@@ -8,8 +8,10 @@ SPDX-License-Identifier: CC0-1.0
 
 The list below provides an overview of the available repositories of the Open Telekom Integration Platform and its components.
 
+## Documentations
+- [x] [Overarching documentation](https://github.com/telekom/Open-Telekom-Integration-Platform)
+
 ## Core components
-- [x] [Overarching documentation](README.md)
 - [x] Gateway
     - [x] [Gateway-Kong-Charts](https://github.com/telekom/gateway-kong-charts)
     - [x] [Gateway-Kong-Image](https://github.com/telekom/gateway-kong-image)
