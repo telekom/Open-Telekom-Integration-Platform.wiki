@@ -21,6 +21,7 @@ The list below provides an overview of the available repositories of the Open Te
     - [x] [Identity-Iris-Keycloak-Charts](https://github.com/telekom/identity-iris-keycloak-charts)
     - [x] [Identity-Iris-Keycloak-Image](https://github.com/telekom/identity-iris-keycloak-image)
 - [x] Event-Driven Integration / Pubsub
+  - [x] [Pubsub-Horizon](https://github.com/telekom/pubsub-horizon) (Documentation)
   - [x] [Pubsub-Horizon-Helm-Charts](https://github.com/telekom/pubsub-horizon-helm-charts)
   - [x] [Pubsub-Horizon-Starlight](https://github.com/telekom/pubsub-horizon-starlight)
   - [x] [Pubsub-Horizon-Galaxy](https://github.com/telekom/pubsub-horizon-galaxy)
