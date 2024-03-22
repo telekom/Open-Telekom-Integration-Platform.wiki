@@ -21,6 +21,12 @@ The list below provides an overview of the available repositories of the Open Te
     - [x] [Identity-Iris-Keycloak-Charts](https://github.com/telekom/identity-iris-keycloak-charts)
     - [x] [Identity-Iris-Keycloak-Image](https://github.com/telekom/identity-iris-keycloak-image)
 - [x] Event-Driven Integration / Pubsub
+  - [x] [Pubsub-Horizon-Helm-Charts](https://github.com/telekom/pubsub-horizon-helm-charts)
+  - [x] [Pubsub-Horizon-Starlight](https://github.com/telekom/pubsub-horizon-starlight)
+  - [x] [Pubsub-Horizon-Galaxy](https://github.com/telekom/pubsub-horizon-galaxy)
+  - [x] [Pubsub-Horizon-Comet](https://github.com/telekom/pubsub-horizon-comet)
+  - [x] [Pubsub-Horizon-Polaris](https://github.com/telekom/pubsub-horizon-polaris)
+  - [x] [Pubsub-Horizon-Pulsar](https://github.com/telekom/pubsub-horizon-pulsar)
   - [x] [Pubsub-Horizon-Vortex](https://github.com/telekom/pubsub-horizon-vortex)
 
 ## Additional components
@@ -35,13 +41,7 @@ The order of the items is not necessarily the order in which they will be open-s
     - [ ] Identity-Sirius-Charts
     - [ ] Identity-Sirius-Image
 - [ ] Event-Driven Integration / Pubsub
-  - [ ] Pubsub-Charts
-  - [ ] Pubsub-Horizon
-  - [ ] Pubsub-Horizon-Starlight
-  - [ ] Pubsub-Horizon-Galaxy
-  - [ ] Pubsub-Horizon-Comet
-  - [ ] Pubsub-Horizon-Pulsar
-  - [ ] Pubsub-Horizon-Polaris
+  - [ ] Pubsub-Horizon-Voyager
 - [ ] File Transfer
 - [ ] Configuration Management
     - [ ] Rover
