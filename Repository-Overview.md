@@ -31,6 +31,7 @@ The list below provides an overview of the available repositories of the Open Te
 
 ## Additional components
 - [x] [Pubsub-Horizon-Probe](https://github.com/telekom/pubsub-horizon-probe)
+- [x] [Pubsub-Horizon-Cosmoparrot](https://github.com/telekom/pubsub-horizon-cosmoparrot)
 
 # Roadmap
 
