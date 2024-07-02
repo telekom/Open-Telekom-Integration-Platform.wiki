@@ -30,6 +30,7 @@ The list below provides an overview of the available repositories of the Open Te
   - [x] [Pubsub-Horizon-Pulsar](https://github.com/telekom/pubsub-horizon-pulsar)
   - [x] [Pubsub-Horizon-Vortex](https://github.com/telekom/pubsub-horizon-vortex)
   - [x] [Pubsub-Horizon-Quasar](https://github.com/telekom/pubsub-horizon-quasar)
+  - [x] [Pubsub-Horizon-Go](https://github.com/telekom/pubsub-horizon-go)
 
 ## Additional components
 - [x] [Pubsub-Horizon-Probe](https://github.com/telekom/pubsub-horizon-probe)
