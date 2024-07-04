@@ -46,7 +46,6 @@ The order of the items is not necessarily the order in which they will be open-s
     - [ ] Identity-Sirius-Image
 - [ ] Event-Driven Integration / Pubsub
   - [ ] Pubsub-Horizon-Voyager
-- [ ] File Transfer
 - [ ] Configuration Management
     - [ ] Rover
     - [ ] Mission Control
