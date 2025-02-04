@@ -31,7 +31,31 @@ Follow the [Getting started with AWS EKS - EKS Auto Mode guide](https://docs.aws
 
 ## Cluster Configuration
 
+### Access
+
+#### CloudShell
+
 Connect to the cluster by following this [guide](https://docs.aws.amazon.com/eks/latest/userguide/create-kubeconfig.html#create-kubeconfig-automatically).
+
+#### Local Shell
+1. Create an IAM user with the necessary permission policy. This is an example policy for simplicity. Adjust this according to your **productive** requirements:
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+        "Effect": "Allow",
+        "Action": "eks:*",
+        "Resource": "*"
+      }
+     ]
+   }
+   ```
+2. Generate an access key and secret key for the user.
+3. Add this user to the EKS IAM access entry in the AWS Management Console. We chose to use the type `Standard`.
+4. Add an access policy to the EKS IAM access entry. For simplicity, we chose to use the `AmazonEKSClusterAdminPolicy` policy. Adjust this according to your **productive** requirements.
+5. Install the AWS CLI and configure it with the access key and secret key.
+6. Follow this [guide](https://docs.aws.amazon.com/eks/latest/userguide/create-kubeconfig.html#create-kubeconfig-automatically) to configure `kubectl` to access the EKS cluster.
 
 ### Add-ons
 
@@ -65,7 +89,10 @@ Follow the [AWS EKS Auto Mode Create Storage Class guide](https://docs.aws.amazo
 
 Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazon.com/eks/latest/userguide/auto-configure-alb.html).
 
-1. We chose the following `IngressClassParams`:
+
+1. Request a certificate from ACM for the domain you want to use. We chose a wildcard certificate to use at `IngressClass`-level.
+
+2. We chose the following `IngressClassParams`:
    ```yaml
    apiVersion: eks.amazonaws.com/v1
    kind: IngressClassParams
@@ -73,8 +100,11 @@ Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazo
      name: alb
    spec:
      scheme: internet-facing
+     sslPolicy: ELBSecurityPolicy-TLS13-1-2-Res-2021-06
+     certificateArn: arn:aws:acm:{Region}:{Account}:certificate/{Certificate}
    ```
-2. We chose the following `IngressClass`:
+
+3. We chose the following `IngressClass`:
    ```yaml
    apiVersion: networking.k8s.io/v1
    kind: IngressClass
@@ -94,11 +124,26 @@ Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazo
       name: alb
    ```
 
-3. We tagged all **public** subnets with the following tags:
+4. We tagged all **public** subnets with the following tags:
    - `kubernetes.io/cluster/o28m` with the value `shared`
    - `kubernetes.io/role/elb` with the value `1`
 
-4. To test the setup we created an `httpbin`-based deployment and example `Ingress` resource:
+5. We created a Network Load Balancer (NLB) with the following settings:
+   - Scheme: internet-facing
+   - VPC: the VPC we created earlier
+   - Subnets: the **public** subnets
+   - Security groups: a new one allowing for external traffic on port 443
+
+6. We created a Security Group for the ingress ALBs with the following settings:
+   - Inbound rules:
+     - Type: HTTPS
+     - Source: the previously created NLB's security group
+     - Port: 443
+
+
+#### Verify the setup
+
+1. To test the setup we created an `httpbin`-based deployment and example `Ingress` resource:
    ```yaml
    apiVersion: apps/v1
    kind: Deployment
@@ -144,29 +189,38 @@ Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazo
    apiVersion: networking.k8s.io/v1
    kind: Ingress
    metadata:
-      name: test-ingress
+     name: test-ingress
+     namespace: default
+     annotations:
+       alb.ingress.kubernetes.io/load-balancer-name: public-services
+       alb.ingress.kubernetes.io/group.name: public-services
+       alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+       alb.ingress.kubernetes.io/security-groups: sg-{ALBSecurityGroup}, sg-{ClusterSecurityGroup}
    spec:
-      ingressClassName: alb
-      rules:
-         - http:
-              paths:
-                 - path: /*
-                   pathType: ImplementationSpecific
-                   backend:
-                      service:
-                         name: httpbin-service
-                         port:
-                            number: 80
-   ```
+     ingressClassName: alb
+     rules:
+     - host: httpbin.your-hostname
+       http:
+         paths:
+         - path: /
+           pathType: ImplementationSpecific
+           backend:
+             service:
+               name: httpbin-service
+               port:
+                 number: 80
+     ```
+2. Your setup should look like this:
+    ![NLB_ALB setup](img/o28m_nlb_alb_setup.svg)
 
-5. Verify the setup by accessing the `httpbin` service using the ALB DNS name:
+3. Register the Ingress DNS name in Route 53 with a CNAME record pointing to the NLB DNS name.
+
+4. Register the ALB within the target group of the NLB.
+
+5. Verify the setup by accessing the `httpbin` service using the Ingress DNS name:
    ```bash
-   curl -v http://<ALB-DNS-NAME>/get
+   curl -v https://httpbin.<your-hostname>/get
    ```
-
-### SSL Certificate Management
-
-Install cert-manager using this [guide](https://cert-manager.io/docs/tutorials/acme/nginx-ingress/)
 
 
 ## Open Telekom Integration Platform Installation
