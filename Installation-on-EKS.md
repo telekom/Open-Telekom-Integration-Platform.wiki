@@ -90,18 +90,19 @@ Follow the [AWS EKS Auto Mode Create Storage Class guide](https://docs.aws.amazo
 Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazon.com/eks/latest/userguide/auto-configure-alb.html).
 
 
-1. Request a certificate from ACM for the domain you want to use. We chose a wildcard certificate to use at `IngressClass`-level.
+1. Request a certificate from ACM for the domain you want to use. We chose a wildcard certificate.
 
 2. We chose the following `IngressClassParams`:
    ```yaml
    apiVersion: eks.amazonaws.com/v1
    kind: IngressClassParams
    metadata:
-     name: alb
+     name: alb-public
    spec:
      scheme: internet-facing
      sslPolicy: ELBSecurityPolicy-TLS13-1-2-Res-2021-06
-     certificateArn: arn:aws:acm:{Region}:{Account}:certificate/{Certificate}
+     group:
+       name: alb-public
    ```
 
 3. We chose the following `IngressClass`:
@@ -109,7 +110,7 @@ Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazo
    apiVersion: networking.k8s.io/v1
    kind: IngressClass
    metadata:
-    name: alb
+    name: alb-public
     annotations:
     # Use this annotation to set an IngressClass as Default
     # If an Ingress doesn't specify a class, it will use the Default
@@ -121,7 +122,8 @@ Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazo
       apiGroup: eks.amazonaws.com
       kind: IngressClassParams
       # Use the name of the IngressClassParams set in the previous step
-      name: alb
+      name: alb-public
+      scope: Cluster
    ```
 
 4. We tagged all **public** subnets with the following tags:
@@ -163,9 +165,20 @@ Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazo
          spec:
             containers:
                - name: httpbin
-                 image: kennethreitz/httpbin
+                 image: mccutchen/go-httpbin
                  ports:
-                    - containerPort: 80
+                    - containerPort: 8080
+                 resources:
+                    limits:
+                       cpu: 100m
+                       memory: 128Mi
+                    requests:
+                       cpu: 100m
+                       memory: 128Mi
+                 securityContext:
+                    readOnlyRootFilesystem: true
+                    runAsNonRoot: true
+                    runAsUser: 1000
    
    ---
    
@@ -180,8 +193,8 @@ Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazo
          app: httpbin
       ports:
          - protocol: TCP
-           port: 80
-           targetPort: 80
+           port: 8080
+           targetPort: 8080
       type: ClusterIP
    
    ---
@@ -190,12 +203,10 @@ Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazo
    kind: Ingress
    metadata:
      name: test-ingress
-     namespace: default
      annotations:
-       alb.ingress.kubernetes.io/load-balancer-name: public-services
-       alb.ingress.kubernetes.io/group.name: public-services
        alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
        alb.ingress.kubernetes.io/security-groups: sg-{ALBSecurityGroup}, sg-{ClusterSecurityGroup}
+       alb.ingress.kubernetes.io/tags: yourtag=yourvalue,another=tag
    spec:
      ingressClassName: alb
      rules:
@@ -203,12 +214,12 @@ Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazo
        http:
          paths:
          - path: /
-           pathType: ImplementationSpecific
+           pathType: Prefix
            backend:
              service:
                name: httpbin-service
                port:
-                 number: 80
+                 number: 8080
      ```
 2. Your setup should look like this:
     ![NLB_ALB setup](img/o28m_nlb_alb_setup.svg)
@@ -222,6 +233,125 @@ Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazo
    curl -v https://httpbin.<your-hostname>/get
    ```
 
+## Database Setup
+
+While the Open Telekom Integration Platform supports various database deployments, we chose to use AWS RDS Aurora PostgreSQL.
+
+1. Navigate to the AWS Management Console and create an Aurora PostgreSQL database.
+2. We chose to use the `Easy create` option and the following values:
+   * Engine type: Aurora (PostgreSQL Compatible)
+   * DB instance size: Dev/Test (Serverless v2)
+   * DB cluster identifier: o28m
+   * Keep the rest of the settings at their default values.
+3. Wait for the database to be created.
+4. Modify the cluster settings and add the EKS cluster's security group in the `Connectivity` section allowing traffic from the EKS cluster.
+5. For the sake of simplicity, enable the RDS Data API for the database cluster.
+6. Access the Query Editor (using the secret manager arn and the default database `postgres`) and create the necessary databases and users:
+    ```sql
+    CREATE DATABASE iris;
+    CREATE USER iris WITH PASSWORD '<change-me>';
+    GRANT ALL PRIVILEGES ON DATABASE iris TO iris;
+   
+    CREATE DATABASE gateway;
+    CREATE USER gateway WITH PASSWORD '<change-me>';
+    GRANT ALL PRIVILEGES ON DATABASE gateway TO gateway;
+    ```
+7. Change the current database in the Query editor to `iris` and execute:
+    ```sql
+    GRANT ALL ON SCHEMA public TO iris;
+    ```
+8. Change the current database in the Query editor to `gateway` and execute:
+    ```sql
+    GRANT ALL ON SCHEMA public TO gateway;
+    ```
 
 ## Open Telekom Integration Platform Installation
+
 Install the Open Telekom Integration Platform using the following steps.
+
+### Building the images
+
+An example repository containing workflows for building all necessary images can be found under [https://github.com/ch-braun/o28m-builder](https://github.com/ch-braun/o28m-builder).  
+Please fork it and adjust it to your needs.
+
+**We are not providing a public image repository for the Open Telekom Integration Platform.**
+
+1. Follow the instructions in the respective repositories of the products you want to deploy:
+   * Gateway:
+     * gateway-jumper: [`https://github.com/telekom/gateway-jumper`](https://github.com/telekom/gateway-jumper) with `./Dockerfile.multi-stage`
+     * gateway-issuer-service: [`https://github.com/telekom/gateway-issuer-service`](https://github.com/telekom/gateway-issuer-service) with `./Dockerfile.multi-stage`
+     * gateway-kong: [`https://github.com/telekom-digioss/kong-plugin-jwt-keycloak`](https://github.com/telekom-digioss/kong-plugin-jwt-keycloak) with `./Dockerfile`
+     * gateway-bash-curl: A helper image to bootstrap and configure the Gateway.  
+       This image can be built using the following Dockerfile:
+       ```Dockerfile
+       FROM quay.io/curl/curl-base:latest
+
+       RUN apk add --no-cache bash
+      
+       ENTRYPOINT ["/bin/bash", "-c", "while true; do sleep 86400; done"]
+       ```
+   * Identity-Iris:
+     * identity-iris-keycloak: [`https://github.com/telekom/identity-iris-keycloak-image`](https://github.com/telekom/identity-iris-keycloak-image) with `./Dockerfile.multi-stage`
+
+2. Push the images to your registry.
+3. Make sure to make the images available to your Kubernetes cluster.
+
+### Preparing the Helm charts
+
+#### Gateway
+
+tbd.
+
+#### Identity-Iris
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/telekom/identity-iris-keycloak-charts.git
+   ```
+2. Create a `identity-iris.values.local.yaml` file with the following content:
+    ```yaml
+   # Database config
+   global:
+     database:
+       location: external # set to 'external' to NOT deploy a local database workload
+       username: iris # as set in the RDS database
+       database: iris # as set in the RDS database
+       password: <change-me> # as set in the RDS database
+   
+   externalDatabase:
+     host: {RDS_Write_Endpoint}.{Region}.rds.amazonaws.com # as provided by the RDS database
+     ssl: false
+   
+   # Ingress config
+   ingress:
+     enabled: true
+     hostname: iris.<your-hostname>
+     ingressClassName: alb-public # as set in the IngressClass
+     annotations:
+       alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+       alb.ingress.kubernetes.io/security-groups: sg-{ALBSecurityGroup}, sg-{ClusterSecurityGroup}
+       alb.ingress.kubernetes.io/tags: example=tag,another=one
+   
+   # Keycloak config
+   keycloak:
+     image: <registry>/identity-iris-keycloak:latest # as pushed to your registry 
+   
+   adminUsername: admin 
+   adminPassword: <change-me> # set a secure password
+   
+   # Resources and Scale
+   resources:
+     limits:
+       cpu: 500m
+       memory: 1Gi
+     requests:
+       cpu: 100m
+       memory: 600Mi
+   
+   replicas: 2
+    ```
+3. Deploy the Helm chart:
+    ```bash
+    namespace=o28m
+    helm upgrade -i -n $namespace --create-namespace -f identity-iris.values.local.yaml iris identity-iris-keycloak-charts/
+    ```
