@@ -276,7 +276,7 @@ Install the Open Telekom Integration Platform using the following steps.
 
 ### Building the images
 
-An example repository containing workflows for building all necessary images can be found under [https://github.com/ch-braun/o28m-builder](https://github.com/ch-braun/o28m-builder).  
+Examples containing build scripts for building all necessary images can be found under [https://github.com/telekom/Open-Telekom-Integration-Platform/build/README.md](https://github.com/telekom/Open-Telekom-Integration-Platform/build/README.md).  
 Please fork it and adjust it to your needs.
 
 **We are not providing a public image repository for the Open Telekom Integration Platform.**
@@ -328,7 +328,7 @@ Please fork it and adjust it to your needs.
      ssl: false
    
    postgresql:
-     image: <registry>/postgresql
+     image: <registry>/o28m/postgresql
 
    # Ingress config
    ingress:
@@ -342,10 +342,10 @@ Please fork it and adjust it to your needs.
    
    # Keycloak config
    keycloak:
-     image: <registry>/identity-iris-keycloak # as pushed to your registry 
+     image: <registry>/o28m/identity-iris-keycloak # as pushed to your registry 
 
    haproxy:
-     image: <registry>/haproxy
+     image: <registry>/o28m/haproxy
 
    adminUsername: admin 
    adminPassword: <change-me> # set a secure password
@@ -555,21 +555,21 @@ Keep the content of the `keys` directory for later use in the `values.local.yaml
       ssl: false
     
     postgresql:
-      image: <registry>/postgresql
+      image: <registry>/o28m/postgresql
     
     migrations: bootstrap # Initial setup of the database and Kong. Change to "upgrade" ONLY for version upgrades.
     
     # Gateway config
     
-    image: <registry>/gateway-kong-postgresql-fix:latest # The kong image
+    image: <registry>/o28m/gateway-kong-postgresql-fix:latest # The kong image
     
     jumper:
-      image: <registry>/gateway-jumper
+      image: <registry>/o28m/gateway-jumper
       stargateUrl: https://gateway.<your-hostname> # The gateway URL
       issuerUrl: https://iris.<your-hostname>/auth/realms # This URL points to the gateway-issuer-service, which is the issuer of the LMT / gateway tokens.
     
     job:
-      image: <registry>/gateway-bash-curl # Helper image for the bootstrap and config jobs
+      image: <registry>/o28m/bash-curl # Helper image for the bootstrap and config jobs
     
     proxy:
       ingress:
@@ -583,7 +583,7 @@ Keep the content of the `keys` directory for later use in the `values.local.yaml
     
     # Issuer Service config
     issuerService:
-      image: <registry>/gateway-issuer-service
+      image: <registry>/o28m/gateway-issuer-service
       # Use the output of the generateKeys.sh script run above. Every time the keys are regenerated, the secret must be updated.
       # Each property (certsJson, publicJson, privateJson) represents the content of the respective file in the generated keys directory.
       certsJson: |
