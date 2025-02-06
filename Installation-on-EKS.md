@@ -281,24 +281,28 @@ Please fork it and adjust it to your needs.
 
 **We are not providing a public image repository for the Open Telekom Integration Platform.**
 
-1. Follow the instructions in the respective repositories of the products you want to deploy:
-   * Identity-Iris:
-       * identity-iris-keycloak: [`https://github.com/telekom/identity-iris-keycloak-image`](https://github.com/telekom/identity-iris-keycloak-image) with `./Dockerfile.multi-stage`
-   * Gateway:
-     * gateway-jumper: [`https://github.com/telekom/gateway-jumper`](https://github.com/telekom/gateway-jumper) with `./Dockerfile.multi-stage`
-     * gateway-issuer-service: [`https://github.com/telekom/gateway-issuer-service`](https://github.com/telekom/gateway-issuer-service) with `./Dockerfile.multi-stage`
-     * gateway-kong: [`https://github.com/telekom-digioss/kong-plugin-jwt-keycloak`](https://github.com/telekom-digioss/kong-plugin-jwt-keycloak) with `./Dockerfile`
-     * gateway-bash-curl: A helper image to bootstrap and configure the Gateway.  
-       This image can be built using the following Dockerfile:
-       ```Dockerfile
-       FROM quay.io/curl/curl-base:latest
+1. Build Identity-Iris:
+   * identity-iris-keycloak: [`https://github.com/telekom/identity-iris-keycloak-image`](https://github.com/telekom/identity-iris-keycloak-image) with `./Dockerfile.multi-stage`
 
-       RUN apk add --no-cache bash
+2. Build the Gateway:
+   * gateway-jumper: [`https://github.com/telekom/gateway-jumper`](https://github.com/telekom/gateway-jumper) with `./Dockerfile.multi-stage`
+   * gateway-issuer-service: [`https://github.com/telekom/gateway-issuer-service`](https://github.com/telekom/gateway-issuer-service) with `./Dockerfile.multi-stage`
+   * gateway-bash-curl: A helper image to bootstrap and configure the Gateway.  
+     This image can be built using the following Dockerfile:
+     ```Dockerfile
+     FROM quay.io/curl/curl-base:latest
+
+     RUN apk add --no-cache bash
       
-       ENTRYPOINT ["/bin/bash", "-c", "while true; do sleep 86400; done"]
-       ```
-2. Push the images to your registry.
-3. Make sure to make the images available to your Kubernetes cluster.
+     ENTRYPOINT ["/bin/bash", "-c", "while true; do sleep 86400; done"]
+     ```
+   * gateway-kong:
+     * **For Postgres versions < 14**: [`https://github.com/telekom-digioss/kong-plugin-jwt-keycloak`](https://github.com/telekom-digioss/kong-plugin-jwt-keycloak) with `./Dockerfile`
+     * **For Postgres versions >= 14**: Not yet supported.
+
+3. Push the images to a registry of your choosing.
+
+4. Make sure to make the images available to your Kubernetes cluster.
 
 ### Deploy the components
 
