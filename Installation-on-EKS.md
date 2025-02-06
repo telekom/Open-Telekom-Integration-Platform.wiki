@@ -375,7 +375,7 @@ Please fork it and adjust it to your needs.
        - Mapper Type: `Hardcoded claim`
        - Name: `originZone`
        - Token Claim Name: `originZone`
-       - Claim value: `minikube`
+       - Claim value: `<zone>`
        - Claim JSON Type: `String`
        - Add to ID token: `On`
        - Add to access token: `On`
@@ -523,4 +523,135 @@ docker run --rm -v ./keys:/opt/app/keys -it issuer-service-cert-generator /bin/b
 
 Keep the content of the `keys` directory for later use in the `values.local.yaml` file.
 
-##### Values File
+##### Configure and Deploy the Gateway
+
+1. Create a `gateway.values.local.yaml` file with the following content:
+    ```yaml
+    
+    global:
+      zone: <zone>
+    
+      # General ingress settings
+      ingress:
+        ingressClassName: alb-public  # as set in the IngressClass
+        annotations:
+          alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+          alb.ingress.kubernetes.io/security-groups: sg-{ALBSecurityGroup}, sg-{ClusterSecurityGroup}
+          alb.ingress.kubernetes.io/tags: example=tag,another=one
+    
+      # Database config
+      database:
+        location: external # set to 'external' to NOT deploy a local database workload
+        username: gateway # as set in the RDS database
+        database: gateway # as set in the RDS database
+        password: <change-me> # as set in the RDS database
+    
+    externalDatabase:
+      host: {RDS_Write_Endpoint}.{Region}.rds.amazonaws.com # as provided by the RDS database
+      ssl: false
+    
+    postgresql:
+      image: <registry>/postgresql
+    
+    migrations: bootstrap # Initial setup of the database and Kong. Change to "upgrade" ONLY for version upgrades.
+    
+    # Gateway config
+    
+    image: <registry>/gateway-kong-postgresql-fix:latest # The kong image
+    
+    jumper:
+      image: <registry>/gateway-jumper
+      stargateUrl: https://gateway.<your-hostname> # The gateway URL
+      issuerUrl: https://iris.<your-hostname>/auth/realms # This URL points to the gateway-issuer-service, which is the issuer of the LMT / gateway tokens.
+    
+    job:
+      image: <registry>/gateway-bash-curl # Helper image for the bootstrap and config jobs
+    
+    proxy:
+      ingress:
+        hostname: gateway.<your-hostname> # the api gateway hostname
+    
+    adminApi:
+      ingress:
+        hostname: gateway-admin.<your-hostname> # the admin api hostname
+      gatewayAdminApiKey: adminApiKey # Use the password specified during the htpasswd command above.
+      htpasswd: "admin:$apr1$iXCoWLYQ$oCrteDqJuXOu.SjUfC9MI0" # Use the output of the htpasswd command above.
+    
+    # Issuer Service config
+    issuerService:
+      image: <registry>/gateway-issuer-service
+      # Use the output of the generateKeys.sh script run above. Every time the keys are regenerated, the secret must be updated.
+      # Each property (certsJson, publicJson, privateJson) represents the content of the respective file in the generated keys directory.
+      certsJson: |
+        {
+          "default": {
+            "keys": [
+              {
+                "kid": "<kid>",
+                "kty": "RSA",
+                "alg": "RS256",
+                "use": "sig",
+                "n": "<n>",
+                "e": "AQAB",
+                "x5c": [
+                  "<x5c>"
+                ],
+                "x5t": "<x5t>",
+                "x5t#S256": "<x5t#S256>"
+              }
+            ]
+          }
+        }
+      publicJson: |
+        {
+          "default": {
+            "realm": "default",
+            "public_key": "<pubkey>"
+          }
+        }
+      privateJson: |
+        {
+          "default": {
+            "kid": "<kid>",
+            "pk": "<pk>"
+          }
+        }
+    
+    # Kong Plugin setup
+    plugins:
+      enabled: []
+      jwtKeycloak:
+        enabled: true # Enable the JWT Keycloak plugin.
+        allowedIss:
+          - "https://iris.<your-hostname>/auth/realms/rover" # The previously configured issuer URL of the identity provider's rover realm.
+      requestSizeLimiting:
+        enabled: true # Enable request size limiting. This limits the request size to 4MB by default.
+      prometheus:
+        enabled: false # No Prometheus setup for now.
+      zipkin:
+        enabled: false # No Zipkin setup for now.
+    
+    # Resources and Scale
+    replicas: 2
+    ```
+
+2. Deploy the Helm chart:
+    ```bash
+    namespace=o28m
+    helm upgrade -i -n $namespace --create-namespace -f gateway.values.local.yaml gateway gateway-kong-charts/
+    ```
+   
+3. Validate the setup by accessing the Gateway using the Proxy Ingress DNS name and the rover client:
+    ```bash
+   TOKEN=$(curl -X POST https://iris.<your-hostname>/auth/realms/rover/protocol/openid-connect/token \
+    -H 'Content-Type: application/x-www-form-urlencoded' \
+    -d 'client_id=rover' \
+    -d 'client_secret=<changeme>' \
+    -d 'grant_type=client_credentials' | jq -r '.access_token'
+   )
+    curl -v -H "Authorization: Bearer ${TOKEN}" https://gateway-admin.<your-hostname>/admin-api/consumers
+    ```
+
+#### Event-Driven Integration / Pubsub
+
+tbd.
