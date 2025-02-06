@@ -277,6 +277,8 @@ Please fork it and adjust it to your needs.
 **We are not providing a public image repository for the Open Telekom Integration Platform.**
 
 1. Follow the instructions in the respective repositories of the products you want to deploy:
+   * Identity-Iris:
+       * identity-iris-keycloak: [`https://github.com/telekom/identity-iris-keycloak-image`](https://github.com/telekom/identity-iris-keycloak-image) with `./Dockerfile.multi-stage`
    * Gateway:
      * gateway-jumper: [`https://github.com/telekom/gateway-jumper`](https://github.com/telekom/gateway-jumper) with `./Dockerfile.multi-stage`
      * gateway-issuer-service: [`https://github.com/telekom/gateway-issuer-service`](https://github.com/telekom/gateway-issuer-service) with `./Dockerfile.multi-stage`
@@ -290,17 +292,10 @@ Please fork it and adjust it to your needs.
       
        ENTRYPOINT ["/bin/bash", "-c", "while true; do sleep 86400; done"]
        ```
-   * Identity-Iris:
-     * identity-iris-keycloak: [`https://github.com/telekom/identity-iris-keycloak-image`](https://github.com/telekom/identity-iris-keycloak-image) with `./Dockerfile.multi-stage`
-
 2. Push the images to your registry.
 3. Make sure to make the images available to your Kubernetes cluster.
 
-### Preparing the Helm charts
-
-#### Gateway
-
-tbd.
+### Deploy the components
 
 #### Identity-Iris
 
@@ -308,6 +303,7 @@ tbd.
    ```bash
    git clone https://github.com/telekom/identity-iris-keycloak-charts.git
    ```
+
 2. Create a `identity-iris.values.local.yaml` file with the following content:
     ```yaml
    # Database config
@@ -322,6 +318,9 @@ tbd.
      host: {RDS_Write_Endpoint}.{Region}.rds.amazonaws.com # as provided by the RDS database
      ssl: false
    
+   postgresql:
+     image: <registry>/postgresql
+
    # Ingress config
    ingress:
      enabled: true
@@ -334,8 +333,11 @@ tbd.
    
    # Keycloak config
    keycloak:
-     image: <registry>/identity-iris-keycloak:latest # as pushed to your registry 
-   
+     image: <registry>/identity-iris-keycloak # as pushed to your registry 
+
+   haproxy:
+     image: <registry>/haproxy
+
    adminUsername: admin 
    adminPassword: <change-me> # set a secure password
    
@@ -350,8 +352,146 @@ tbd.
    
    replicas: 2
     ```
+
 3. Deploy the Helm chart:
     ```bash
     namespace=o28m
     helm upgrade -i -n $namespace --create-namespace -f identity-iris.values.local.yaml iris identity-iris-keycloak-charts/
     ```
+
+4. Navigate to `Iris` using the Ingress DNS name and the provided credentials: `https://iris.<your-hostname>/auth/admin/master/console/`
+
+5. Create two new realms: `rover` and `default`.
+
+6. Configure the `default` realm with the following scopes and mappers (`https://iris.<your-hostname>/auth/admin/master/console/#/default/client-scopes`):
+   * Create a new client-scope named `open-telekom-integration-platform` with the type `optional`. 
+   * Create a second new client-scope named `client-origin` with the type `default`.
+   * Add a new mapper by configuration to the `client-origin` client-scope with the following settings:
+       - Mapper Type: `Hardcoded claim`
+       - Name: `originZone`
+       - Token Claim Name: `originZone`
+       - Claim value: `minikube`
+       - Claim JSON Type: `String`
+       - Add to ID token: `On`
+       - Add to access token: `On`
+       - Add to userinfo: `On`
+       - Add to access token response: `Off`
+
+   * Add a second new mapper by configuration to the `client-origin` client-scope with the following settings:
+       - Mapper Type: `Hardcoded claim`
+       - Name: `originStargate`
+       - Token Claim Name: `originStargate`
+       - Claim value: `https://gateway.<your-hostname>`
+       - Claim JSON Type: `String`
+       - Add to ID token: `On`
+       - Add to access token: `On`
+       - Add to userinfo: `On`
+       - Add to access token response: `Off`
+
+7. Create a new client with the client ID `rover` in the realm `rover`:
+    <details>
+
+   <summary>Client Configuration</summary>
+
+    ```json
+    {
+      "clientId": "rover",
+      "name": "rover",
+      "surrogateAuthRequired": false,
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "<changeme>",
+      "redirectUris": [],
+      "webOrigins": [],
+      "notBefore": 0,
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "publicClient": false,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {},
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": false,
+      "nodeReRegistrationTimeout": -1,
+      "protocolMappers":
+      [
+        {
+          "name": "Client Host",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usersessionmodel-note-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.session.note": "clientHost",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "clientHost",
+            "jsonType.label": "String"
+          }
+        },
+        {
+          "name": "Client IP Address",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usersessionmodel-note-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.session.note": "clientAddress",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "clientAddress",
+            "jsonType.label": "String"
+          }
+        },
+        {
+          "name": "Client ID",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usersessionmodel-note-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.session.note": "clientId",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "clientId",
+            "jsonType.label": "String"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "client-origin",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "open-telekom-integration-platform",
+        "offline_access",
+        "microprofile-jwt"
+      ],
+      "access": {
+        "view": true,
+        "configure": true,
+        "manage": true
+      }
+    }
+    ```
+   </details>
+
+8. Validate the setup by requesting an access token for the `rover` client:
+    ```bash
+    curl -X POST https://iris.<your-hostname>/auth/realms/rover/protocol/openid-connect/token \
+    -H 'Content-Type: application/x-www-form-urlencoded' \
+    -d 'client_id=rover' \
+    -d 'client_secret=<changeme>' \
+    -d 'grant_type=client_credentials'
+    ```
+
+#### Gateway
+
+tbd.
