@@ -244,9 +244,14 @@ While the Open Telekom Integration Platform supports various database deployment
    * DB cluster identifier: o28m
    * Keep the rest of the settings at their default values.
 3. Wait for the database to be created.
-4. Modify the cluster settings and add the EKS cluster's security group in the `Connectivity` section allowing traffic from the EKS cluster.
-5. For the sake of simplicity, enable the RDS Data API for the database cluster.
-6. Access the Query Editor (using the secret manager arn and the default database `postgres`) and create the necessary databases and users:
+4. Create a new security group for the database cluster allowing traffic from the EKS cluster:
+   - Inbound rules:
+     - Type: PostgreSQL
+     - Source: the EKS cluster's security group
+     - Port: 5432
+5. Modify the cluster settings and add the EKS cluster's security group in the `Connectivity` section allowing traffic from the EKS cluster.
+6. For the sake of simplicity, enable the RDS Data API for the database cluster.
+7. Access the Query Editor (using the secret manager arn and the default database `postgres`) and create the necessary databases and users:
     ```sql
     CREATE DATABASE iris;
     CREATE USER iris WITH PASSWORD '<change-me>';
@@ -256,11 +261,11 @@ While the Open Telekom Integration Platform supports various database deployment
     CREATE USER gateway WITH PASSWORD '<change-me>';
     GRANT ALL PRIVILEGES ON DATABASE gateway TO gateway;
     ```
-7. Change the current database in the Query editor to `iris` and execute:
+8. Change the current database in the Query editor to `iris` and execute:
     ```sql
     GRANT ALL ON SCHEMA public TO iris;
     ```
-8. Change the current database in the Query editor to `gateway` and execute:
+9. Change the current database in the Query editor to `gateway` and execute:
     ```sql
     GRANT ALL ON SCHEMA public TO gateway;
     ```
@@ -494,4 +499,28 @@ Please fork it and adjust it to your needs.
 
 #### Gateway
 
-tbd.
+**Attention**  
+Before working with the helm chart, you need to create some secret values beforehand in order for the gateway to work properly.
+
+##### Admin API Key
+The gateway chart requires a .htpasswd file for an initial basic authentication. You may use the
+following command to create the content of file which later will be stored in a Kubernetes secret. Replace `adminApiKey`
+with your desired password. The output of the command will be used in the `values.local.yaml` file.
+
+```shell
+htpasswd -b -n admin adminApiKey
+```
+
+##### Issuer Service Key Pair
+Further, the gateway requires a private and public key as well as a certificate for its issuer service.
+You may use the `Dockerfile.cert-gen` of the [gateway-issuer-service repository](https://github.com/telekom/gateway-issuer-service) and follow the [instructions in the README.md](https://github.com/telekom/gateway-issuer-service?tab=readme-ov-file#how-to-generate-a-new-self-signed-certificate-to-be-used-with-the-issuer-service) to generate the necessary files:
+
+```shell
+docker build --platform linux/amd64 -t issuer-service-cert-generator -f Dockerfile.cert-gen .
+mkdir keys
+docker run --rm -v ./keys:/opt/app/keys -it issuer-service-cert-generator /bin/bash -c "DOMAIN=gateway.<your-hostname> ./createKeys.sh"
+```
+
+Keep the content of the `keys` directory for later use in the `values.local.yaml` file.
+
+##### Values File
