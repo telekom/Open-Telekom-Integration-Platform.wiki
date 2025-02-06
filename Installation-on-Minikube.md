@@ -530,6 +530,6 @@ the previously configured `rover` client.
    previous step:
     ```shell
     curl -k -X GET -H "Authorization: Bearer <access token>" \
-      https://gateway-admin.test/admin/api/consumers
+      https://gateway-admin.test/admin-api/consumers
     ```
    This should return a list of consumers with one entry for the `rover` client.
