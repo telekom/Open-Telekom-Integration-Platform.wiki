@@ -566,7 +566,7 @@ Keep the content of the `keys` directory for later use in the `values.local.yaml
     jumper:
       image: <registry>/o28m/gateway-jumper
       stargateUrl: https://gateway.<your-hostname> # The gateway URL
-      issuerUrl: https://iris.<your-hostname>/auth/realms # This URL points to the gateway-issuer-service, which is the issuer of the LMT / gateway tokens.
+      issuerUrl: https://iris.<your-hostname>/auth/realms # This URL points to the gateway-issuer-service, which is the issuer of the LMS / gateway tokens.
     
     job:
       image: <registry>/o28m/bash-curl # Helper image for the bootstrap and config jobs
