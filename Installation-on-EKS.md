@@ -533,7 +533,7 @@ Keep the content of the `keys` directory for later use in the `values.local.yaml
     ```yaml
     
     global:
-      zone: <zone>
+      zone: <zone>  # The zone in which the application is deployed. This is determined by the central configuration management.
     
       # General ingress settings
       ingress:
