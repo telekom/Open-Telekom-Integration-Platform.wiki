@@ -659,3 +659,28 @@ Keep the content of the `keys` directory for later use in the `values.local.yaml
 #### Event-Driven Integration / Pubsub
 
 tbd.
+
+### Connect
+
+You have multiple options to establish the necessary connectivity for the freshly created instance.
+
+#### Inbound connectivity / Configuration Management
+
+1. Via Internet:
+   * You're good to go, if the configuration management can route and access the Ingress DNS names of the components.
+2. Via VPC Endpoint Services:
+   * Create a VPC Endpoint Service in the VPC where the EKS is deployed:
+     * We chose `NLB` as the endpoint service type.
+     * We associated the existing NLB with the endpoint service.
+     * Create the endpoint service.
+     * Add the ARN of the remote AWS account to the endpoint service as an allowed principal.
+   * Share the endpoint service id with the remote AWS account.
+   * Create a VPC endpoint in the remote AWS account:
+     * We chose the `Endpoint services that use NLBs and GWLBs` type.
+     * We added the endpoint service id.
+     * We added the security group of the configuration management's EKS cluster.
+   * Add a new private hosted zone in the remote AWS account's Route 53:
+     * The hosted zone should have the same name as the Ingress DNS names of the components.
+     * We chose the VPC of the remote AWS account as the VPC association.
+     * We added the following entry `*.<your-hostname>` with the NLB DNS name as the ALIAS value.
+   * The configuration management can now access the components using the Ingress DNS names.
