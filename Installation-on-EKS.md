@@ -276,7 +276,7 @@ Install the Open Telekom Integration Platform using the following steps.
 
 ### Building the images
 
-Examples containing build scripts for building all necessary images can be found under [https://github.com/telekom/Open-Telekom-Integration-Platform/build/README.md](https://github.com/telekom/Open-Telekom-Integration-Platform/build/README.md).  
+Examples containing build scripts for building all necessary images can be found under [https://github.com/telekom/Open-Telekom-Integration-Platform/blob/main/build/README.md](https://github.com/telekom/Open-Telekom-Integration-Platform/blob/main/build/README.md).  
 Please fork it and adjust it to your needs.
 
 **We are not providing a public image repository for the Open Telekom Integration Platform.**
