@@ -664,7 +664,7 @@ tbd.
 
 You have multiple options to establish the necessary connectivity for the freshly created instance.
 
-#### Inbound connectivity / Configuration Management
+#### Inbound connectivity / Configuration Management & Inbound Mesh
 
 1. Via Internet:
    * You're good to go, if the configuration management can route and access the Ingress DNS names of the components.
@@ -684,3 +684,24 @@ You have multiple options to establish the necessary connectivity for the freshl
      * We chose the VPC of the remote AWS account as the VPC association.
      * We added the following entry `*.<your-hostname>` with the NLB DNS name as the ALIAS value.
    * The configuration management can now access the components using the Ingress DNS names.
+
+#### Outbound connectivity / Gateway Mesh
+
+1. Via Internet:
+   * You're good to go, if the components can route and access the remote gateway's Ingress DNS names of the configuration management.
+2. Via VPC Endpoint Services:
+   * Create a VPC Endpoint Service in the VPC where the remote gateway is deployed:
+     * We chose `NLB` as the endpoint service type.
+     * We associated an NLB with the endpoint service.
+     * Create the endpoint service.
+     * Add the ARN of your local AWS account to the endpoint service as an allowed principal.
+   * Share the endpoint service id with your local AWS account.
+   * Create a VPC endpoint in your local AWS account:
+     * We chose the `Endpoint services that use NLBs and GWLBs` type.
+     * We added the endpoint service id.
+     * We added the security group of the local EKS cluster.
+   * Add a new private hosted zone in your local AWS account's Route 53:
+     * The hosted zone should have the same name as the Ingress DNS names of the remote gateway.
+     * We chose the VPC of the local AWS account as the VPC association.
+     * We added the following entry `*.<remote-gw-hostname>` with the endpoint service's DNS name as the ALIAS value.
+   * The components can now access the remote gateway using the configured DNS names of teh private hosted zones.
