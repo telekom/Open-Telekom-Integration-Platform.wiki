@@ -338,7 +338,7 @@ plugins: # Enable only the minimal required plugins for testing purposes.
   jwtKeycloak:
     enabled: true # Enable the JWT Keycloak plugin.
     allowedIss:
-      - "https://iris.test/auth/realms/default" # The previously configured issuer URL of the identity provider.
+      - "https://iris.test/auth/realms/rover" # The previously configured issuer URL of the identity provider to be used for the admin api access.
 ```
 
 ## Install the Helm charts
@@ -416,7 +416,9 @@ minikube tunnel
     - Add to userinfo: `On`
     - Add to access token response: `Off`
 
-9. Create two clients named `rover` and `demo-user`. You may use the import client feature to import the client
+9. Create a new realm called `rover`. Keep the remaining settings as-is.
+
+10. Create a client named `rover` in the realm `rover` and a client named `demo-user` in the realm `default`. You may use the import client feature to import the client
    configuration below:
     <details>
 
@@ -520,7 +522,7 @@ the previously configured `rover` client.
 1. Retrieve the `rover` client secret from the `rover` client configuration in the Keycloak admin console.
 2. Call the Iris token endpoint to retrieve an access token:
     ```shell
-    curl -k -X POST "https://iris.test/auth/realms/default/protocol/openid-connect/token" \
+    curl -k -X POST "https://iris.test/auth/realms/rover/protocol/openid-connect/token" \
       -H "Content-Type: application/x-www-form-urlencoded" \
       -d "client_id=rover" \
       -d "client_secret=<rover-client-secret>" \
