@@ -705,3 +705,9 @@ You have multiple options to establish the necessary connectivity for the freshl
      * We chose the VPC of the local AWS account as the VPC association.
      * We added the following entry `*.<remote-gw-hostname>` with the endpoint service's DNS name as the ALIAS value.
    * The components can now access the remote gateway using the configured DNS names of teh private hosted zones.
+
+
+### Full Setup
+
+The full setup should look like this:
+![Full setup](img/o28m_full_deployment_setup.svg)
