@@ -224,7 +224,7 @@ Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazo
 2. Your setup should look like this:
     ![NLB_ALB setup](img/o28m_nlb_alb_setup.svg)
 
-3. Register the Ingress DNS name in Route 53 with a CNAME record pointing to the NLB DNS name.
+3. Register the Ingress DNS name (or just a wildcard entry) in the DNS settings of your domain with a CNAME record pointing to the NLB DNS name.
 
 4. Register the ALB within the target group of the NLB.
 
