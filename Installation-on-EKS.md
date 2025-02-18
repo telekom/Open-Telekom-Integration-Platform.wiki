@@ -208,7 +208,7 @@ Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazo
        alb.ingress.kubernetes.io/security-groups: sg-{ALBSecurityGroup}, sg-{ClusterSecurityGroup}
        alb.ingress.kubernetes.io/tags: yourtag=yourvalue,another=tag
    spec:
-     ingressClassName: alb
+     ingressClassName: alb-public
      rules:
      - host: httpbin.your-hostname
        http:
