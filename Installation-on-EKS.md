@@ -230,7 +230,7 @@ Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazo
 3. Register the Ingress DNS name (or just a wildcard entry) in the DNS settings of your domain with a CNAME record pointing to the NLB DNS name.
 
 4. Register the ALB within the target group of the NLB. If it does not yet exist, create a new target group for the NLB for port 443 and add the ALB to it.  
-   We chose to name the target group `alb-public-ssl`.
+   We chose to name the target group `alb-public-ssl` and set the health check protocol to HTTPS.
 
 5. Verify the setup by accessing the `httpbin` service using the Ingress DNS name:
    ```bash
