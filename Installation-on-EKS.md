@@ -142,7 +142,8 @@ Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazo
      - Source: the previously created NLB's security group
      - Port: 443
 
-7. We modified the EKS cluster's role by attaching an additional policy `ElasticLoadBalancingFullAccess` to allow the cluster to manage the ALBs including their rules.
+7. We modified the EKS cluster's role by attaching an additional policy `ElasticLoadBalancingFullAccess`
+   to allow the cluster to manage the ALBs including their rules. In a productive setup consider a more restrictive policy.
 
 
 #### Verify the setup
