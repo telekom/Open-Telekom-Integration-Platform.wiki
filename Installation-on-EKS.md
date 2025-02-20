@@ -253,7 +253,7 @@ While the Open Telekom Integration Platform supports various database deployment
      - Type: PostgreSQL
      - Source: the EKS cluster's security group
      - Port: 5432
-5. Modify the DB cluster settings and add the EKS cluster's security group in the `Connectivity` section allowing traffic from the EKS cluster.
+5. Modify the DB instance's settings and add the EKS cluster's security group in the `Connectivity` section allowing traffic from the EKS cluster.
 6. For the sake of simplicity, enable the RDS Data API for the database cluster.
 7. Access the Query Editor (using the secret manager arn and the default database `postgres`) and create the necessary databases and users:
     ```sql
