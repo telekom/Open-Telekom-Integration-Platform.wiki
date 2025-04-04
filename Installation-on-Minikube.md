@@ -135,17 +135,15 @@ output of the `generateKeys.sh` script will be used in the `values.local.yaml` f
 
 #### Gateway-Kong
 
-In order to work properly, the gateway chart requires a custom Kong image. More concrete, Kong needs the `jwt-keycloak`
-plugin. The plugin is not part of the official Kong distribution and must be added to the Kong image. The plugin is
-available in the
-[`telekom-digioss/kong-plugin-jwt-keycloak`](https://github.com/telekom-digioss/kong-plugin-jwt-keycloak) repository.
+In order to work properly, the gateway chart requires a custom Kong image. More concrete, Kong needs the [`jwt-keycloak`](https://github.com/telekom/kong-plugin-jwt-keycloak)
+plugin. The plugin is not part of the official Kong distribution. Additionally, some existing plugins have been patched
+to cater for the Open Telekom Integration Platform's needs. The repository containing all of those pieces is called [`telekom/gateway-kong-image`](https://github.com/telekom/gateway-kong-image).
 
 First, clone
-the [`telekom-digioss/kong-plugin-jwt-keycloak`](https://github.com/telekom-digioss/kong-plugin-jwt-keycloak)
-repository:
+the [`telekom/gateway-kong-image`](https://github.com/telekom/gateway-kong-image) repository:
 
 ```shell
-git clone https://github.com/telekom-digioss/kong-plugin-jwt-keycloak.git
+git clone https://github.com/telekom/gateway-kong-image.git
 ```
 
 Then, build the image. Pay attention to the `KONG_VERSION` and `PLUGIN_VERSION` build arguments:

@@ -300,9 +300,7 @@ Please fork it and adjust it to your needs.
       
      ENTRYPOINT ["/bin/bash", "-c", "while true; do sleep 86400; done"]
      ```
-   * gateway-kong:
-     * **For Postgres versions < 14**: [`https://github.com/telekom-digioss/kong-plugin-jwt-keycloak`](https://github.com/telekom-digioss/kong-plugin-jwt-keycloak) with `./Dockerfile`
-     * **For Postgres versions >= 14**: Not yet supported.
+   * gateway-kong: [`https://github.com/telekom/gateway-kong-image`](https://github.com/telekom/gateway-kong-image) with `./Dockerfile`
 
 3. Push the images to a registry of your choosing.
 
