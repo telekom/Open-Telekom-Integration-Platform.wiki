@@ -14,27 +14,33 @@ The list below provides an overview of the available repositories of the Open Te
 
 ## Core components
 - [x] Gateway
-    - [x] [Gateway-Kong-Charts](https://github.com/telekom/gateway-kong-charts)
-    - [x] [Gateway-Kong-Image](https://github.com/telekom/gateway-kong-image)
-    - [x] [Gateway-Jumper](https://github.com/telekom/gateway-jumper)
-    - [x] [Gateway-Issuer-Service](https://github.com/telekom/gateway-issuer-service)
+  - [x] [Gateway-Kong-Charts](https://github.com/telekom/gateway-kong-charts)
+  - [x] [Gateway-Kong-Image](https://github.com/telekom/gateway-kong-image)
+  - [x] [Gateway-Issuer-Service](https://github.com/telekom/gateway-issuer-service)
+  - [x] [Gateway-Jumper](https://github.com/telekom/gateway-jumper)
 - [x] Identity Provider
-    - [x] [Identity-Iris-Keycloak-Charts](https://github.com/telekom/identity-iris-keycloak-charts)
-    - [x] [Identity-Iris-Keycloak-Image](https://github.com/telekom/identity-iris-keycloak-image)
+  - [x] [Identity-Iris-Hydra](https://github.com/telekom/identity-iris-hydra)
+  - [x] [Identity-Iris-Keycloak-Charts](https://github.com/telekom/identity-iris-keycloak-charts)
+  - [x] [Identity-Iris-Keycloak-Image](https://github.com/telekom/identity-iris-keycloak-image)
 - [x] Event-Driven Integration / Pubsub
   - [x] [Pubsub-Horizon-Helm-Charts](https://github.com/telekom/pubsub-horizon-helm-charts)
-  - [x] [Pubsub-Horizon-Starlight](https://github.com/telekom/pubsub-horizon-starlight)
-  - [x] [Pubsub-Horizon-Galaxy](https://github.com/telekom/pubsub-horizon-galaxy)
   - [x] [Pubsub-Horizon-Comet](https://github.com/telekom/pubsub-horizon-comet)
+  - [x] [Pubsub-Horizon-Galaxy](https://github.com/telekom/pubsub-horizon-galaxy)
+  - [x] [Pubsub-Horizon-Golaris](https://github.com/telekom/pubsub-horizon-golaris)
   - [x] [Pubsub-Horizon-Polaris](https://github.com/telekom/pubsub-horizon-polaris)
   - [x] [Pubsub-Horizon-Pulsar](https://github.com/telekom/pubsub-horizon-pulsar)
-  - [x] [Pubsub-Horizon-Vortex](https://github.com/telekom/pubsub-horizon-vortex)
   - [x] [Pubsub-Horizon-Quasar](https://github.com/telekom/pubsub-horizon-quasar)
-  - [x] [Pubsub-Horizon-Go](https://github.com/telekom/pubsub-horizon-go)
+  - [x] [Pubsub-Horizon-Starlight](https://github.com/telekom/pubsub-horizon-starlight)
+  - [x] [Pubsub-Horizon-Vortex](https://github.com/telekom/pubsub-horizon-vortex)
 
 ## Additional components
-- [x] [Pubsub-Horizon-Probe](https://github.com/telekom/pubsub-horizon-probe)
-- [x] [Pubsub-Horizon-Cosmoparrot](https://github.com/telekom/pubsub-horizon-cosmoparrot)
+- [x] Gateway
+  - [x] [Kong-Plugin-JWT-Keycloak](https://github.com/telekom/kong-plugin-jwt-keycloak)
+- [x] Event-Driven Integration / Pubsub
+  - [x] [Pubsub-Horizon-Cosmoparrot](https://github.com/telekom/pubsub-horizon-cosmoparrot)
+  - [x] [Pubsub-Horizon-Go](https://github.com/telekom/pubsub-horizon-go)
+  - [x] [Pubsub-Horizon-Spring-Parent](https://github.com/telekom/pubsub-horizon-spring-parent)
+  - [x] [Pubsub-Horizon-Probe](https://github.com/telekom/pubsub-horizon-probe)
 
 # Roadmap
 
@@ -42,12 +48,9 @@ The list below provides an outlook on the repositories that will be open-sourced
 The order of the items is not necessarily the order in which they will be open-sourced.
 
 - [ ] Identity Provider
-    - [ ] Identity-Sirius-Charts
-    - [ ] Identity-Sirius-Image
+  - [ ] Identity-Iris-Hydra-Charts
 - [ ] Event-Driven Integration / Pubsub
   - [ ] Pubsub-Horizon-Voyager
 - [ ] Configuration Management
-    - [ ] Rover
-    - [ ] Mission Control
+  - [ ] Rover
 - [ ] API Catalog
-- [ ] Developer Portal
