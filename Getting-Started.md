@@ -14,7 +14,7 @@ information, please refer to the guides provided in the wiki.
 ### Kubernetes
 
 The Open Telekom Integration Platform is designed to be deployed on Kubernetes.
-Currently, it is tested with Kubernetes version **1.24**.
+Currently, it is tested with Kubernetes version **1.31**.
 
 ### Additional required Kubernetes features:
 
@@ -27,12 +27,12 @@ Currently, it is tested with Kubernetes version **1.24**.
 
 The Open Telekom Integration Platform requires the following databases:
 
-- PostgreSQL (version 13) for the API Management component
-- PostgreSQL (version 13) for the Identity Management component
+- PostgreSQL (version 14+) for the API Management component
+- PostgreSQL (version 14+) for the Identity Management component
 
 **Note:** The Open Telekom Integration Platform is tested with AWS
 RDS [Aurora PostgreSQL](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html) (version
-13.10).
+16).
 Other versions might work, but are not tested.
 
 ## Preparing the images
