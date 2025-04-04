@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2025 Deutsche Telekom AG
+
+SPDX-License-Identifier: CC0-1.0    
+-->
+
 # Installation on AWS EKS
 
 This guide provides instructions for setting up a Kubernetes cluster on AWS EKS and deploying the Open Telekom
