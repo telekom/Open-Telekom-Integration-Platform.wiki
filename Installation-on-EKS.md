@@ -151,6 +151,9 @@ Follow the [AWS EKS Auto Mode Create Ingress Class guide](https://docs.aws.amazo
 7. We modified the EKS cluster's role by attaching an additional policy `ElasticLoadBalancingFullAccess`
    to allow the cluster to manage the ALBs including their rules. In a productive setup consider a more restrictive policy.
 
+8. We modified the EKS cluster's role by attaching an additional policy as described in the
+   [AWS EKS Auto Mode IAM guide](https://docs.aws.amazon.com/eks/latest/userguide/auto-learn-iam.html#tag-prop) 
+   to enable the creation of custom node pools.
 
 #### Verify the setup
 
