@@ -527,16 +527,37 @@ htpasswd -b -n admin adminApiKey
 ```
 
 ##### Issuer Service Key Pair
-Further, the gateway requires a private and public key as well as a certificate for its issuer service.
-You may use the `Dockerfile.cert-gen` of the [gateway-issuer-service repository](https://github.com/telekom/gateway-issuer-service) and follow the [instructions in the README.md](https://github.com/telekom/gateway-issuer-service?tab=readme-ov-file#how-to-generate-a-new-self-signed-certificate-to-be-used-with-the-issuer-service) to generate the necessary files:
+Further, the gateway requires a specific secret format which is described in the [gateway-rotator](https://github.com/telekom/gateway-rotator?tab=readme-ov-file#why). On the one hand you´re able to autogenerate a valid secret if a working gateway-rotator operator as well as cert-manager are available in your cluster. The corresponding changes for your helm values are documented in the [gateway-kong-charts](https://github.com/telekom/gateway-kong-charts?tab=readme-ov-file#from-6xx-to-version-7xx--warning-breaking-change-warning-) or see [values.yaml](https://github.com/telekom/gateway-kong-charts/blob/main/values.yaml) for the block `keyRotation.enabled`.
+
+For simplicity we manually create the secret for now to generate the necessary secret manually with the following shell commands:
 
 ```shell
-docker build --platform linux/amd64 -t issuer-service-cert-generator -f Dockerfile.cert-gen .
-mkdir keys
-docker run --rm -v ./keys:/opt/app/keys -it issuer-service-cert-generator /bin/bash -c "DOMAIN=gateway.<your-hostname> ./createKeys.sh"
+# create cert and key pair
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout tls.key -out tls.crt -subj "/CN=gateway.<your-hostname>"
+# create base64 encoded sha1sum for usage as kid
+TLS_KEY_KID=$(sha1sum tls.crt | awk '{printf "%s", $1}' | base64)
+kubectl create secret tls gateway-tls-rotated --cert=tls.crt --key=tls.key --dry-run=client -o go-template='
+apiVersion: v1
+kind: Secret
+metadata:
+  namespace: o28m
+  name: {{ .metadata.name }}
+type: kubernetes.io/tls
+data:
+  tls.key: {{ index .data "tls.key" }}
+  tls.kid: changeme
+  tls.crt: {{ index .data "tls.crt" }}
+  prev-tls.key: {{ index .data "tls.key" }}
+  prev-tls.kid: changeme
+  prev-tls.crt: {{ index .data "tls.crt" }}
+  next-tls.key: {{ index .data "tls.key" }}
+  next-tls.kid: changeme
+  next-tls.crt: {{ index .data "tls.crt" }}
+' | sed "s/changeme/${TLS_KEY_KID}/g" | kubectl apply -f -
 ```
 
-Keep the content of the `keys` directory for later use in the `values.local.yaml` file.
+- Issuer-Service-Go makes use of all certs and kids to provide all needed openid well-known endpoints which are needed from a gateway provider side to validate oauth access tokens reaching them
+- Gateway jumper always uses tls.key as well as tls.kid to issue access tokens. This gives you the option to gracefully renew / rotate keys within gateway oauth issueing system
 
 ##### Configure and Deploy the Gateway
 
@@ -576,6 +597,7 @@ Keep the content of the `keys` directory for later use in the `values.local.yaml
     
     jumper:
       image: <registry>/o28m/gateway-jumper
+      existingJwkSecretName: gateway-tls-rotated
       stargateUrl: https://gateway.<your-hostname> # The gateway URL
       issuerUrl: https://gateway.<your-hostname>/auth/realms # This URL points to the gateway-issuer-service, which is the issuer of the LMS / gateway tokens.
     
@@ -584,53 +606,26 @@ Keep the content of the `keys` directory for later use in the `values.local.yaml
     
     proxy:
       ingress:
-        hostname: gateway.<your-hostname> # the api gateway hostname
+        hosts:
+          - host: gateway.<your-hostname> # the api gateway hostname
+            paths:
+              - path: /
+                pathType: Prefix
     
     adminApi:
       ingress:
-        hostname: gateway-admin.<your-hostname> # the admin api hostname
+        hosts:
+          - host: gateway-admin.<your-hostname> # the admin api hostname
+            paths:
+              - path: /
+                pathType: Prefix
       gatewayAdminApiKey: adminApiKey # Use the password specified during the htpasswd command above.
       htpasswd: "admin:$apr1$iXCoWLYQ$oCrteDqJuXOu.SjUfC9MI0" # Use the output of the htpasswd command above.
     
     # Issuer Service config
     issuerService:
       image: <registry>/o28m/gateway-issuer-service
-      # Use the output of the generateKeys.sh script run above. Every time the keys are regenerated, the secret must be updated.
-      # Each property (certsJson, publicJson, privateJson) represents the content of the respective file in the generated keys directory.
-      certsJson: |
-        {
-          "default": {
-            "keys": [
-              {
-                "kid": "<kid>",
-                "kty": "RSA",
-                "alg": "RS256",
-                "use": "sig",
-                "n": "<n>",
-                "e": "AQAB",
-                "x5c": [
-                  "<x5c>"
-                ],
-                "x5t": "<x5t>",
-                "x5t#S256": "<x5t#S256>"
-              }
-            ]
-          }
-        }
-      publicJson: |
-        {
-          "default": {
-            "realm": "default",
-            "public_key": "<pubkey>"
-          }
-        }
-      privateJson: |
-        {
-          "default": {
-            "kid": "<kid>",
-            "pk": "<pk>"
-          }
-        }
+      existingJwkSecretName: gateway-tls-rotated
     
     # Kong Plugin setup
     plugins:
