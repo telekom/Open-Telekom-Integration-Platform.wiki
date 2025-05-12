@@ -277,7 +277,12 @@ imagePullPolicy: Never # Required for minikube to use the local images.
 
 proxy:
   ingress:
-    hostname: gateway.test # Use the hostname specified during ingress-dns setup.
+    ingress:
+    hosts:
+      - host: gateway.test # Use the hostname specified during ingress-dns setup.
+        paths:
+          - path: /
+            pathType: Prefix
 
 job:
   image: bash-curl:latest # Use the previously built image or any image with bash and curl installed.
