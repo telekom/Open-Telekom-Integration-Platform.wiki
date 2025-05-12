@@ -275,7 +275,6 @@ imagePullPolicy: Never # Required for minikube to use the local images.
 
 proxy:
   ingress:
-    ingress:
     hosts:
       - host: gateway.test # Use the hostname specified during ingress-dns setup.
         paths:
