@@ -19,6 +19,7 @@ The list below provides an overview of the available repositories of the Open Te
   - [x] [Gateway-Kong-Image](https://github.com/telekom/gateway-kong-image)
   - [x] [Gateway-Issuer-Service-Go](https://github.com/telekom/gateway-issuer-service-go)
   - [x] [Gateway-Jumper](https://github.com/telekom/gateway-jumper)
+  - [x] [Gateway-Rotator](https://github.com/telekom/gateway-rotator)
 - [x] Identity Provider
   - [x] [Identity-Iris-Hydra](https://github.com/telekom/identity-iris-hydra)
   - [x] [Identity-Iris-Keycloak-Charts](https://github.com/telekom/identity-iris-keycloak-charts)
