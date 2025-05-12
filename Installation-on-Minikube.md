@@ -112,26 +112,24 @@ cd gateway-jumper
 docker build --platform linux/amd64 -t gateway-jumper -f Dockerfile.multi-stage .
 ```
 
-#### Gateway-Issuer-Service
+#### Gateway-Issuer-Service-Go
 
-Clone the [`telekom/gateway-issuer-service`](https://github.com/telekom/gateway-issuer-service) repository:
+Clone the [`telekom/gateway-issuer-service-go`](https://github.com/telekom/gateway-issuer-service-go) repository:
 
 ```shell
-git clone https://github.com/telekom/gateway-issuer-service.git
+git clone https://github.com/telekom/gateway-issuer-service-go.git
 ```
 
 Then, build the image:
 
 ```shell
-cd gateway-issuer-service
+cd gateway-issuer-service-go
 docker build --platform linux/amd64 -t gateway-issuer-service -f Dockerfile.multi-stage .
 ```
 
-**Attention**: The gateway chart will later require a private and public key as well as a certificate for its issuer
-service. Please refer to
-the [gateway-issuer-service](https://github.com/telekom/gateway-issuer-service?tab=readme-ov-file#docker-based)
-repository for instructions on how to generate the keys. You will need the `keys` directory with the generated keys. The
-output of the `generateKeys.sh` script will be used in the `values.local.yaml` file.
+**Attention**: The gateway chart will later require a TLS secret in a specific format for the gateway-issuer-service-go and the gateway-jumper to provide everything for oauth token issueing as well as graceful key rotation. Please refer to
+the [gateway-rotator](https://github.com/telekom/gateway-rotator?tab=readme-ov-file#architecture)
+repository for documentation how the secret format has to be in order to get the whole gateway running.
 
 #### Gateway-Kong
 
@@ -269,6 +267,10 @@ migrations: bootstrap # Initial setup of the database and Kong. Change to "upgra
 jumper:
   image: gateway-jumper:latest # Use the previously built image.
   imagePullPolicy: Never # Required for minikube to use the local images.
+  # When providing an existing secret, it has to compatible with a gateway-rotator managed one
+  # Format is specified here https://github.com/telekom/gateway-rotator?tab=readme-ov-file#key-rotation-process
+  # For easy startup create a tls.key and tls.crt as well as a random kid for it and duplicate this for the next and prev representations
+  existingJwkSecretName: gateway-jwk-rotated
 
 image: gateway-kong:latest # Use the previously built image.
 imagePullPolicy: Never # Required for minikube to use the local images.
@@ -284,47 +286,19 @@ adminApi:
   htpasswd: "admin:$apr1$iQDtnHAi$iLe6Rgymvoz5avgyij7NC1" # Use the output of the htpasswd command above.
   gatewayAdminApiKey: adminApiKey # Use the password specified during the htpasswd command above.
   ingress:
-    hostname: gateway-admin.test # Use the hostname specified during ingress-dns setup.
+    hosts:
+      - host: gateway-admin.test # Use the hostname specified during ingress-dns setup.
+        paths:
+          - path: /
+            pathType: Prefix
 
 issuerService:
   image: gateway-issuer-service:latest # Use the previously built image.
   imagePullPolicy: Never # Required for minikube to use the local images.
-  # Use the output of the generateKeys.sh script run above. Every time the keys are regenerated, the secret must be updated.
-  # Each property (certsJson, publicJson, privateJson) represents the content of the respective file in the generated keys directory.
-  certsJson: |
-    {
-      "default": {
-        "keys": [
-          {
-            "kid": "<kid>",
-            "kty": "RSA",
-            "alg": "RS256",
-            "use": "sig",
-            "n": "<n>",
-            "e": "AQAB",
-            "x5c": [
-              "<x5c>"
-            ],
-            "x5t": "<x5t>",
-            "x5t#S256": "<x5t#S256>"
-          }
-        ]
-      }
-    }
-  publicJson: |
-    {
-      "default": {
-        "realm": "default",
-        "public_key": "<pubkey>"
-      }
-    }
-  privateJson: |
-    {
-      "default": {
-        "kid": "<kid>",
-        "pk": "<pk>"
-      }
-    }
+  # When providing an existing secret, it has to compatible with a gateway-rotator managed one
+  # Format is specified here https://github.com/telekom/gateway-rotator?tab=readme-ov-file#key-rotation-process
+  # For easy startup create a tls.key and tls.crt as well as a random kid for it and duplicate this for the next and prev representations
+  existingJwkSecretName: gateway-jwk-rotated
 
 plugins: # Enable only the minimal required plugins for testing purposes.
   prometheus:
