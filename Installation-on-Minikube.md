@@ -141,7 +141,7 @@ First, clone
 the [`telekom/gateway-kong-image`](https://github.com/telekom/gateway-kong-image) repository:
 
 ```shell
-git clone https://github.com/telekom/gateway-kong-image.git
+git clone --recursive https://github.com/telekom/gateway-kong-image.git
 ```
 
 Then, build the image. Pay attention to the `KONG_VERSION` and `PLUGIN_VERSION` build arguments:
@@ -149,9 +149,7 @@ Then, build the image. Pay attention to the `KONG_VERSION` and `PLUGIN_VERSION` 
 ```shell
 docker build \
   --platform linux/amd64 \
-  -t gateway-kong \
-  --build-arg="KONG_VERSION=2.8.3" \
-  --build-arg="PLUGIN_VERSION=1.3.0-1" .
+  -t gateway-kong .
 ```
 
 #### Bash-Curl
