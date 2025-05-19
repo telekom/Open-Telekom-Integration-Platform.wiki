@@ -299,7 +299,7 @@ Please fork it and adjust it to your needs.
 
 2. Build the Gateway:
    * gateway-jumper: [`https://github.com/telekom/gateway-jumper`](https://github.com/telekom/gateway-jumper) with `./Dockerfile.multi-stage`
-   * gateway-issuer-service: [`https://github.com/telekom/gateway-issuer-service`](https://github.com/telekom/gateway-issuer-service) with `./Dockerfile.multi-stage`
+   * gateway-issuer-service-go: [`https://github.com/telekom/gateway-issuer-service-go`](https://github.com/telekom/gateway-issuer-service-go) with `./Dockerfile.multi-stage`
    * gateway-bash-curl: A helper image to bootstrap and configure the Gateway.  
      This image can be built using the following Dockerfile:
      ```Dockerfile
